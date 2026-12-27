@@ -1,0 +1,18 @@
+# Build artifacts
+/target/
+/dist/
+/release/
+/package/
+*.zip
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
