@@ -1,0 +1,101 @@
+name: Сообщение об ошибке
+description: Что-то работает неправильно или приложение зависло
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо за сообщение об ошибке! Пожалуйста, заполните форму как можно подробнее.
+
+  - type: input
+    id: app_version
+    attributes:
+      label: Версия Herobora
+      description: Версия и сборка из левого нижнего угла окна настроек или из свойств exe.
+      placeholder: "1.2.2 · сборка bf40081f"
+    validations:
+      required: true
+
+  - type: input
+    id: windows_version
+    attributes:
+      label: Версия Windows
+      placeholder: "Windows 11 23H2 x64 / Windows 10 22H2 x64"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: hotkey_kind
+    attributes:
+      label: Тип горячей клавиши
+      options:
+        - Обычное сочетание (например, Alt + Q)
+        - Только модификаторы (например, Ctrl + Alt)
+        - Не знаю / не важно
+    validations:
+      required: true
+
+  - type: input
+    id: app_target
+    attributes:
+      label: В каком приложении не работает
+      placeholder: "Блокнот, WordPad, Chrome, Word, терминал и т. п."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги для воспроизведения
+      placeholder: |
+        1. Запустить Herobora
+        2. Выделить текст «...» в приложении «...»
+        3. Нажать горячую клавишу
+        4. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидаемое поведение
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Фактическое поведение
+    validations:
+      required: true
+
+  - type: dropdown
+    id: clipboard_mode
+    attributes:
+      label: Включён ли режим «Не использовать буфер обмена»?
+      options:
+        - Нет
+        - Да
+        - Не знаю
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Дополнительная информация
+      description: Скриншоты, текст, содержимое config.json (без личных данных), журнал HEROBORA_DEBUG_LOG.
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверки
+      options:
+        - label: Я скачал(а) последнюю версию из раздела Releases
+          required: true
+        - label: Я проверил(а), что проблема повторяется после перезапуска Herobora
+          required: false

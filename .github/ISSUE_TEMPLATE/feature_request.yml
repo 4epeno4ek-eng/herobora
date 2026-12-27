@@ -1,0 +1,47 @@
+name: Предложение улучшения
+description: Идея новой возможности или улучшения Herobora
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Опишите задачу, которую хотите решить, и предлагаемое поведение.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую проблему это решит?
+      placeholder: "Сейчас приходится делать ..., хотелось бы ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Предлагаемое решение
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Рассмотренные альтернативы
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Дополнительный контекст
+      description: Примеры, скриншоты, ссылки на похожие программы.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверки
+      options:
+        - label: Я поискал(а) похожие предложения среди открытых и закрытых Issue
+          required: true
