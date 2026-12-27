@@ -1,8 +1,8 @@
 # Публикация на GitHub
 
-Репозиторий: <https://github.com/4epeno4ek-eng/herobora> — опубликован, релиз `v1.2.2` создан.
+Репозиторий: <https://github.com/4epeno4ek-eng/herobora> — опубликован, релиз `v1.3.0` создан.
 
-В репозитории есть всё для публикации и развития: CI, релизный workflow, шаблоны Issue/PR, лицензия и документация. Эта инструкция пригодится для форка, повторной публикации или выпуска следующих версий.
+В репозитории есть всё для публикации и развития: CI, релизный workflow, шаблоны Issue/PR, лицензия и документация. Эта инструкция пригодится для форка, повторной публикации или выпуска следующих версий. Правила для ИИ-ассистентов вынесены в [`AGENTS.md`](../AGENTS.md).
 
 ## Что коммитить, а что нет
 
@@ -27,7 +27,7 @@
 ```powershell
 git init -b main
 git add .
-git commit -m "Herobora 1.2.2: публикация проекта"
+git commit -m "Herobora 1.3.0: публикация проекта"
 git remote add origin https://github.com/4epeno4ek-eng/herobora.git
 git push -u origin main
 ```
@@ -43,26 +43,26 @@ git push -u origin main
 
 ## Релиз
 
-Релиз создаётся автоматически при отправке тега вида `v*` (для текущего репозитория релиз `v1.2.2` уже опубликован):
+Релиз создаётся автоматически при отправке тега вида `v*` (для текущего репозитория релиз `v1.3.0` уже опубликован):
 
 ```powershell
-git tag -a v1.2.2 -m "Herobora 1.2.2"
-git push origin v1.2.2
+git tag -a v1.3.0 -m "Herobora 1.3.0"
+git push origin v1.3.0
 ```
 
 Workflow **Release** (`.github/workflows/release.yml`):
 
 1. запускает `cargo test --locked` и `cargo build --release --locked` на `windows-latest`;
 2. упаковывает `Herobora.exe`, `README.md`, `CHANGELOG.md`, `LICENSE` в `Herobora-windows-x64.zip`;
-3. создаёт GitHub Release с тегом `v1.2.2`, прикрепляет `Herobora-windows-x64.zip` и `Herobora.exe`, генерирует заметки.
+3. создаёт GitHub Release с тегом `v1.3.0`, прикрепляет `Herobora-windows-x64.zip` и `Herobora.exe`, генерирует заметки.
 
 Если шаг создания релиза завершился ошибкой `403 Resource not accessible by integration`, откройте `Settings → Actions → General → Workflow permissions` и разрешите **Read and write permissions** (или используйте PAT в секрете). В самом workflow уже указано `permissions: contents: write`.
 
-Проверить, что тег и версия совпадают, можно по свойствам exe: `FileVersion` / `ProductVersion` должны начинаться с `1.2.2+`. Идентификатор после `+` вычисляется автоматически из содержимого исходников (`build.rs`) и может отличаться от локального, если отличаются переводы строк или версия `Cargo.lock`.
+Проверить, что тег и версия совпадают, можно по свойствам exe: `FileVersion` / `ProductVersion` должны начинаться с `1.3.0+`. Идентификатор после `+` вычисляется автоматически из содержимого исходников (`build.rs`) и может отличаться от локального, если отличаются переводы строк или версия `Cargo.lock`.
 
 ## Как выпускать следующие версии
 
-1. Для исправлений увеличьте `patch`, для новых возможностей — `minor` в `Cargo.toml` (например, `1.2.2` → `1.2.3` или `1.3.0`).
+1. Для исправлений увеличьте `patch`, для новых возможностей — `minor` в `Cargo.toml` (например, `1.3.0` → `1.3.1` или `1.4.0`).
 2. Добавьте запись в `CHANGELOG.md` (дата, что добавлено/исправлено).
 3. Соберите локально и обновите примеры версии в `README.md` / `README.en.md` (номер сборки — в окне настроек или в свойствах exe):
 

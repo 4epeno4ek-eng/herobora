@@ -13,12 +13,13 @@ use windows_sys::Win32::Graphics::Gdi::{
     DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, FW_SEMIBOLD, HFONT, MONITORINFO,
     MONITOR_DEFAULTTONEAREST, OUT_DEFAULT_PRECIS, PAINTSTRUCT, TRANSPARENT, WHITE_BRUSH,
 };
-use windows_sys::Win32::UI::Controls::{BST_CHECKED, BST_UNCHECKED};
+use windows_sys::Win32::UI::Controls::{BST_CHECKED, BST_UNCHECKED, NMHDR, NM_CLICK, NM_RETURN};
 use windows_sys::Win32::UI::HiDpi::{AdjustWindowRectExForDpi, GetDpiForSystem};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
     GetFocus, SetFocus, VK_CONTROL, VK_ESCAPE, VK_LCONTROL, VK_LMENU, VK_LSHIFT, VK_MENU,
     VK_RCONTROL, VK_RETURN, VK_RMENU, VK_RSHIFT, VK_SHIFT, VK_TAB,
 };
+use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, GetClientRect, GetCursorPos, GetNextDlgTabItem,
     GetParent, GetWindowLongPtrW, LoadCursorW, MessageBoxW, PostMessageW, RegisterClassExW,
@@ -27,11 +28,11 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     BS_GROUPBOX, BS_PUSHBUTTON, CBS_DROPDOWNLIST, CBS_HASSTRINGS, CB_ADDSTRING, CB_GETCURSEL,
     CB_SETCURSEL, CS_HREDRAW, CS_VREDRAW, DLGC_WANTALLKEYS, DLGC_WANTARROWS, DLGC_WANTCHARS,
     GWLP_USERDATA, HICON, IDC_ARROW, IDC_HAND, IDNO, IDYES, MB_ICONWARNING, MB_OK, MB_YESNOCANCEL,
-    SPI_GETWORKAREA, SW_SHOW, WM_CHAR, WM_CLOSE, WM_COMMAND, WM_CREATE, WM_CTLCOLORSTATIC,
-    WM_DESTROY, WM_ERASEBKGND, WM_GETDLGCODE, WM_KEYDOWN, WM_KEYUP, WM_KILLFOCUS, WM_LBUTTONDOWN,
-    WM_NCDESTROY, WM_PAINT, WM_SETFOCUS, WM_SETFONT, WM_SYSCHAR, WM_SYSKEYDOWN, WM_SYSKEYUP,
-    WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN, WS_EX_APPWINDOW, WS_OVERLAPPED, WS_SYSMENU,
-    WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
+    SPI_GETWORKAREA, SW_SHOW, SW_SHOWNORMAL, WM_CHAR, WM_CLOSE, WM_COMMAND, WM_CREATE,
+    WM_CTLCOLORSTATIC, WM_DESTROY, WM_ERASEBKGND, WM_GETDLGCODE, WM_KEYDOWN, WM_KEYUP,
+    WM_KILLFOCUS, WM_LBUTTONDOWN, WM_NCDESTROY, WM_NOTIFY, WM_PAINT, WM_SETFOCUS, WM_SETFONT,
+    WM_SYSCHAR, WM_SYSKEYDOWN, WM_SYSKEYUP, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN,
+    WS_EX_APPWINDOW, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
 };
 
 use crate::config::{
@@ -52,6 +53,10 @@ const ID_AUTOSTART: usize = 104;
 const ID_CLIPBOARD: usize = 105;
 const ID_SAVE: usize = 106;
 const ID_CANCEL: usize = 107;
+const ID_GITHUB_LINK: usize = 108;
+
+const GITHUB_URL: &str = env!("CARGO_PKG_REPOSITORY");
+const GITHUB_LINK_TEXT: &str = "GitHub: 4epeno4ek-eng/herobora";
 
 const CLIENT_WIDTH: f32 = 488.0;
 const CLIENT_HEIGHT: f32 = 528.0;
@@ -94,6 +99,7 @@ struct SettingsState {
     hint_autostart: HWND,
     hint_clipboard: HWND,
     version_hwnd: HWND,
+    github_link_hwnd: HWND,
     direction_hwnd: HWND,
     autostart_hwnd: HWND,
     clipboard_hwnd: HWND,
@@ -131,6 +137,7 @@ impl SettingsState {
             hint_autostart: null_mut(),
             hint_clipboard: null_mut(),
             version_hwnd: null_mut(),
+            github_link_hwnd: null_mut(),
             direction_hwnd: null_mut(),
             autostart_hwnd: null_mut(),
             clipboard_hwnd: null_mut(),
@@ -433,7 +440,19 @@ unsafe fn init_controls(state: &mut SettingsState, config: &Config) {
         static_style,
         0,
         s(24.0),
-        s(484.0),
+        s(470.0),
+        s(214.0),
+        s(18.0),
+        state.fonts.small,
+    );
+    let link_markup = format!("<a href=\"{GITHUB_URL}\">{GITHUB_LINK_TEXT}</a>");
+    state.github_link_hwnd = state.create_control(
+        "SysLink",
+        &link_markup,
+        WS_CHILD | WS_VISIBLE,
+        ID_GITHUB_LINK,
+        s(24.0),
+        s(488.0),
         s(214.0),
         s(20.0),
         state.fonts.small,
@@ -945,6 +964,32 @@ pub fn handle_escape(settings_hwnd: HWND) -> bool {
     }
 }
 
+/// Открывает страницу проекта на GitHub в браузере по умолчанию.
+unsafe fn open_github(owner: HWND) {
+    let operation = wide("open");
+    let url = wide(GITHUB_URL);
+    let result = ShellExecuteW(
+        owner,
+        operation.as_ptr(),
+        url.as_ptr(),
+        null(),
+        null(),
+        SW_SHOWNORMAL,
+    );
+    if (result as isize) <= 32 {
+        let text = wide(&format!(
+            "Не удалось открыть ссылку в браузере.\n\n{GITHUB_URL}"
+        ));
+        let caption = wide("Herobora — Настройки");
+        MessageBoxW(
+            owner,
+            text.as_ptr(),
+            caption.as_ptr(),
+            MB_OK | MB_ICONWARNING,
+        );
+    }
+}
+
 /// Закрытие окна настроек крестиком. Если есть несохранённые изменения,
 /// спрашиваем, сохранить ли их; при отказе изменения теряются.
 /// Кнопка «Отмена» и Esc сюда не ведут — они сразу закрывают окно без сохранения.
@@ -1114,6 +1159,19 @@ unsafe extern "system" fn settings_wndproc(
                 let state = &*pointer;
                 if !state.owner.is_null() {
                     PostMessageW(state.owner, crate::WM_APP_SETTINGS_CLOSED, 0, 0);
+                }
+            }
+            0
+        }
+        WM_NOTIFY => {
+            let pointer = state_ptr(hwnd);
+            if !pointer.is_null() && lparam != 0 {
+                let state = &*pointer;
+                let header = &*(lparam as *const NMHDR);
+                if header.hwndFrom == state.github_link_hwnd
+                    && (header.code == NM_CLICK || header.code == NM_RETURN)
+                {
+                    open_github(hwnd);
                 }
             }
             0

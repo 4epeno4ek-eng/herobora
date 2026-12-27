@@ -1,6 +1,6 @@
 [package]
 name = "herobora"
-version = "1.2.2"
+version = "1.3.0"
 edition = "2021"
 description = "Tray utility for Windows that converts selected text between Russian and English keyboard layouts"
 authors = ["Herobora contributors"]

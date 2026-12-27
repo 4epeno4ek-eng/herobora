@@ -35,7 +35,7 @@ Selected `ghbdtn vbh!` becomes `привет мир!`, and `Ghbdtn? vbh!` become
 - **Three directions:** automatic `RU ↔ EN`, Russian → English only, or English → Russian only.
 - **Clipboard-friendly.** Classic Win32 edit controls (Notepad) are handled directly without touching the clipboard; apps with UI Automation `TextPattern` are handled through accessibility APIs. A clipboard fallback preserves and restores text, files and images (including 4K bitmaps). A strict option disables the clipboard fallback entirely.
 - **Autostart, single instance, tray menu:** Enable/disable, Settings, Exit; double-click opens settings.
-- **Versioning:** the version and an automatic source-derived build ID are embedded in the exe and shown in Settings.
+- **Versioning:** the version and an automatic source-derived build ID are embedded in the exe and shown in Settings, next to a clickable link to the GitHub repository.
 
 ## Installation
 
@@ -99,13 +99,14 @@ CI (`.github/workflows/ci.yml`) runs formatting, Clippy, tests and a release bui
 
 ## Versioning
 
-Current version: **1.2.2** (build `1.2.2+bf40081f`). The semantic version comes from `Cargo.toml`; the build identifier is computed automatically by `build.rs` from the contents of the sources and resources and changes whenever they change. See [`CHANGELOG.md`](CHANGELOG.md).
+Current version: **1.3.0** (build `1.3.0+b24704fc`). The semantic version comes from `Cargo.toml`; the build identifier is computed automatically by `build.rs` from the contents of the sources and resources and changes whenever they change. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Documentation
 
 - [Русское руководство](README.md) — full documentation in Russian.
 - [`docs/TESTING.md`](docs/TESTING.md) — test coverage and stability checks.
 - [`docs/PUBLISHING.md`](docs/PUBLISHING.md) — publishing and release checklist.
+- [`AGENTS.md`](AGENTS.md) — persistent release/versioning instructions for AI coding assistants (in Russian).
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution guidelines (in Russian).
 
 ## License
